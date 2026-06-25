@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cipher | Cyber Court Prank Template</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Tajawal:wght@500;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                        mono: ['Share Tech Mono', 'monospace'],
+                    },
+                    colors: {
+                        'blood-red': '#8a0303',
+                        'secret-red': '#cc0000',
+                        'luxury-gold': '#d4af37',
+                        'dark-bg': '#030303',
+                        'hacker-green': '#00ff33',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #000; color: #fff; font-family: 'Cairo', sans-serif;
+            overflow: hidden; user-select: none; -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent; height: 100dvh; width: 100vw;
+        }
+
+        /* Blood Trail Canvas */
+        #blood-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; z-index: 9992; pointer-events: none; }
+
+        /* Full Screen Hack Overlay (Red File Stealer) */
+        #jumpscare-overlay {
+            position: fixed; inset: 0; z-index: 10000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; visibility: hidden; background: #0a0000;
+            overflow: hidden; border: 10px solid #cc0000;
+            animation: bgFlicker 0.1s infinite;
+        }
+        @keyframes bgFlicker { 0% { background: #0a0000; } 50% { background: #1a0000; } 100% { background: #0a0000; } }
+
+        /* Fake Wipe Overlay */
+        #fake-wipe-overlay {
+            position: fixed; inset: 0; z-index: 10001; background: rgba(0,0,0,0.95);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; visibility: hidden;
+        }
+
+        @keyframes shake { 0% { transform: translate(5px, 5px) scale(1.02); } 50% { transform: translate(-5px, -5px) scale(1.02); } 100% { transform: translate(5px, -5px) scale(1.02); } }
+        .blink-fast { animation: blink 0.2s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Horror Film Grain & Vignette */
+        .film-grain { position: fixed; inset: 0; pointer-events: none; z-index: 9990; opacity: 0.08; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); animation: grainShift 0.2s infinite; }
+        @keyframes grainShift { 0% { transform: translate(1px, 1px); } 50% { transform: translate(-1px, -2px); } 100% { transform: translate(-2px, 1px); } }
+        .vignette { position: fixed; inset: 0; pointer-events: none; z-index: 9989; background: radial-gradient(circle, rgba(0,0,0,0) 30%, rgba(0,0,0,0.95) 100%); }
+
+        /* Glitch Text Effect */
+        .glitch-text { position: relative; color: #cc0000; text-shadow: 2px 0 #00ffea, -2px 0 #ff00ea; animation: glitch-anim 0.2s infinite; }
+        @keyframes glitch-anim { 0% { transform: translate(0); text-shadow: 2px 0 red, -2px 0 blue; } 50% { transform: translate(-2px, 2px); text-shadow: -2px 0 red, 2px 0 blue; } 100% { transform: translate(2px, -2px); text-shadow: 2px 0 red, -2px 0 blue; } }
+
+        /* UI Elements */
+        .glass-panel { background: rgba(10, 10, 10, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8); }
+        .gold-glow { box-shadow: 0 0 30px rgba(212, 175, 55, 0.5); }
+        .custom-scroll::-webkit-scrollbar { width: 4px; } .custom-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); } .custom-scroll::-webkit-scrollbar-thumb { background: #555; border-radius: 10px; } .custom-scroll-gold::-webkit-scrollbar-thumb { background: #d4af37; }
+
+        .scene { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; pointer-events: none; visibility: hidden; padding: 1rem; box-sizing: border-box; }
+        .scene.active { opacity: 1; pointer-events: auto; visibility: visible; }
+
+        /* CYBERPUNK FINGERPRINT SCANNER */
+        .cyber-scanner-wrapper { position: relative; width: 200px; height: 200px; display: flex; justify-content: center; align-items: center; }
+        .scanner-brackets { position: absolute; inset: 0; border: 2px solid transparent; border-top-color: #8a0303; border-bottom-color: #8a0303; border-radius: 50%; animation: spinSlow 4s linear infinite; opacity: 0.5; }
+        .scanner-brackets::before { content: ''; position: absolute; inset: 10px; border: 2px dashed #cc0000; border-radius: 50%; animation: spinSlowReverse 6s linear infinite; }
+        .fingerprint-btn { width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(138,3,3,0.2) 0%, rgba(0,0,0,0) 70%); display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; transition: all 0.3s; z-index: 10; }
+        .scan-laser { position: absolute; top: -10px; left: 0; width: 100%; height: 5px; background: #ff0000; box-shadow: 0 0 15px 5px rgba(255,0,0,0.5); animation: laserScan 2s ease-in-out infinite alternate; z-index: 2; display: none; }
+        .fingerprint-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: rgba(204, 0, 0, 0.4); transition: height 0.1s linear; z-index: 0; }
+        .finger-icon { position: relative; z-index: 1; color: #cc0000; filter: drop-shadow(0 0 5px red); transition: all 0.2s; }
+        .fingerprint-btn:active .finger-icon { transform: scale(0.9); filter: drop-shadow(0 0 15px red); }
+        
+        @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+        @keyframes spinSlowReverse { 100% { transform: rotate(-360deg); } }
+        @keyframes laserScan { 0% { top: -10px; } 100% { top: 150px; } }
+
+        /* Night Vision HQ Camera */
+        #camera-feed { width: 100%; height: 180px; object-fit: cover; border-radius: 8px; filter: sepia(100%) hue-rotate(90deg) saturate(300%) contrast(1.5) brightness(0.8); border: 1px solid #00ff33; background: #111; }
+        .rec-dot { animation: recBlink 1s infinite; } @keyframes recBlink { 50% { opacity: 0; } }
+
+        /* Escape Button */
+        #btn-escape-court { transition: top 0.2s ease, left 0.2s ease, transform 0.2s ease; position: absolute; }
+
+        /* Envelope */
+        .envelope-wrapper { perspective: 1000px; }
+        .envelope { position: relative; width: 300px; height: 200px; background: #b5952f; border-radius: 5px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); transform-style: preserve-3d; transition: transform 1s ease; }
+        .envelope:hover { transform: translateY(-10px); cursor: pointer; }
+        .flap-top { position: absolute; top: 0; left: 0; width: 0; height: 0; border-left: 150px solid transparent; border-right: 150px solid transparent; border-top: 120px solid #d4af37; transform-origin: top; transition: transform 1s 0.5s ease; z-index: 3; }
+        .flap-bottom { position: absolute; bottom: 0; left: 0; width: 0; height: 0; border-left: 150px solid transparent; border-right: 150px solid transparent; border-bottom: 100px solid #c5a030; z-index: 2; }
+        .flap-left { position: absolute; top: 0; left: 0; width: 0; height: 0; border-top: 100px solid transparent; border-bottom: 100px solid transparent; border-left: 150px solid #cda834; z-index: 2; }
+        .flap-right { position: absolute; top: 0; right: 0; width: 0; height: 0; border-top: 100px solid transparent; border-bottom: 100px solid transparent; border-right: 150px solid #cda834; z-index: 2; }
+        .letter-paper { position: absolute; top: 10px; left: 10px; width: 280px; height: 180px; background: #fffdf2; color: #333; z-index: 1; transition: transform 1s 1s ease; display: flex; align-items: center; justify-content: center; border-radius: 3px; }
+        .envelope.open .flap-top { transform: rotateX(180deg); z-index: 0; }
+        .envelope.open .letter-paper { transform: translateY(-120px); z-index: 4; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body class="bg-dark-bg text-white">
+
+    <!-- Global Overlays -->
+    <div class="vignette"></div>
+    <div class="film-grain"></div>
+    <div id="darkness-overlay" style="position: fixed; inset: 0; background: black; opacity: 0; z-index: 9991; pointer-events: none; transition: opacity 1s ease;"></div>
+    <canvas id="blood-canvas"></canvas>
+    
+    <!-- Hidden Video element to hold stream globally to prevent refresh -->
+    <video id="hidden-video-stream" autoplay playsinline muted class="hidden"></video>
+
+    <!-- 1. FULL SCREEN HACK OVERLAY (RED FILE STEALER) - PURE HORROR -->
+    <div id="jumpscare-overlay">
+        <div class="w-full h-full flex flex-col p-6 font-mono relative">
+            <h1 class="text-3xl md:text-5xl font-black text-white bg-red-700 p-2 text-center mb-6 uppercase tracking-widest animate-pulse">!! تم الاختراق !!</h1>
+            <p class="text-xl md:text-2xl text-red-500 font-bold mb-4 text-center dir-rtl">جاري استخراج البيانات الحساسة...</p>
+            
+            <div id="stolen-files" class="flex-1 overflow-hidden text-red-400 font-bold text-sm md:text-base leading-relaxed opacity-90 flex flex-col justify-end text-right dir-rtl pb-4">
+                <!-- Horror Files injected here -->
+            </div>
+
+            <div class="mt-4">
+                <div class="w-full bg-red-900 h-8 border-2 border-red-500 relative overflow-hidden">
+                    <div id="hack-progress-bar" class="bg-white h-full w-0"></div>
+                </div>
+                <div class="text-right text-white font-black text-2xl mt-1" id="hack-percent">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. FAKE SYSTEM WIPE OVERLAY - PURE HORROR -->
+    <div id="fake-wipe-overlay">
+        <div class="bg-red-900 border-4 border-red-600 p-6 rounded-lg text-center w-80 md:w-96 shadow-[0_0_50px_rgba(255,0,0,0.8)]">
+            <h2 class="text-3xl font-black text-white mb-4 blink-fast uppercase">⚠️ تحذير نظام ⚠️</h2>
+            <div id="wipe-content">
+                <p class="text-lg text-gray-200 mb-4 leading-relaxed font-mono dir-rtl">تم اكتشاف محاولة إنهاء العملية.<br>جاري تهيئة ومسح جميع محتويات الجهاز...</p>
+                <div class="text-7xl font-black text-white mt-6 mb-4" id="wipe-countdown">3</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCENE 0: Initial Permission -->
+    <div id="scene-init" class="scene active bg-black z-50">
+        <div class="glass-panel p-6 rounded-2xl text-center border-gray-800 w-full max-w-sm">
+            <h1 class="text-2xl font-cairo font-bold mb-4 text-gray-300 text-red-500 glitch-text">ملف سري للغاية</h1>
+            <p class="text-gray-500 mb-8 text-sm dir-rtl">للوصول للبيانات، يجب تفعيل الصوت والتحقق من الهوية.</p>
+            <button id="btn-start" class="px-8 py-3 bg-blood-red text-white font-bold rounded hover:bg-red-800 transition-colors w-full shadow-[0_0_15px_rgba(138,3,3,0.5)]">
+                تأكيد وبدء الاتصال
+            </button>
+        </div>
+    </div>
+
+    <!-- SCENE 1: Terminal Hacking (FULL SCREEN MASSIVE TEXT) -->
+    <div id="scene-terminal" class="scene z-50 bg-black text-left font-mono text-hacker-green items-start justify-start text-xs md:text-sm custom-scroll overflow-y-auto !p-4 !block" dir="ltr">
+        <div id="terminal-text" class="w-full h-full pb-20 break-words opacity-80"></div>
+    </div>
+
+    <!-- SCENE 2: Fingerprint Scan -->
+    <div id="scene-fingerprint" class="scene z-50 bg-black">
+        <div class="text-center flex flex-col items-center">
+            <h2 class="text-blood-red font-mono mb-6 text-2xl tracking-widest uppercase glitch-text">VERIFY IDENTITY</h2>
+            <p class="text-gray-400 text-base mb-12 font-cairo leading-relaxed" dir="rtl">نظام التحقق البيومتري..<br>يرجى وضع إصبعك على الماسح للتحقق (اضغط مطولاً)</p>
+            
+            <div class="cyber-scanner-wrapper">
+                <div class="scanner-brackets"></div>
+                <div id="finger-btn" class="fingerprint-btn cursor-pointer">
+                    <div class="scan-laser" id="scan-laser"></div>
+                    <div id="finger-fill" class="fingerprint-fill"></div>
+                    <div class="finger-icon">
+                        <svg viewBox="0 0 24 24" width="70" height="70" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 10v4" /><path d="M8 9v6" /><path d="M16 9v6" /><path d="M20 10v4" /><path d="M4 10v4" /><path d="M12 5a7 7 0 0 0-7 7v2" /><path d="M19 12a7 7 0 0 0-14 0" /><path d="M22 12a10 10 0 0 0-20 0" /><path d="M12 18v2" /><path d="M8 19v1" /><path d="M16 19v1" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <p id="scan-status" class="mt-10 font-mono text-secret-red opacity-0 text-xl font-bold uppercase">Scanning...</p>
+        </div>
+    </div>
+
+    <!-- SCENE 3: Transition to Court -->
+    <div id="scene-transit" class="scene z-40 bg-black">
+        <div class="text-center px-4 w-full max-w-md">
+            <div class="text-7xl mb-6 blink-fast glitch-text">⚖️</div>
+            <h1 class="text-3xl md:text-4xl font-black text-red-600 mb-6 font-cairo leading-relaxed dir-rtl">جهازك الآن تحت السيطرة..<br>جاري تحويلك للمحاكمة العاجلة!</h1>
+            <p class="text-gray-500 font-mono text-lg animate-pulse dir-rtl">جاري تجهيز لائحة الاتهام وتفعيل الكاميرا...</p>
+        </div>
+    </div>
+
+    <!-- SCENE 4: Court Trial Starts (HQ Scene with Camera) -->
+    <div id="scene-hq" class="scene z-30">
+        <div class="glass-panel p-6 rounded-xl w-full max-w-lg flex flex-col max-h-[90dvh]">
+            <div class="shrink-0 text-center mb-4 border-b border-gray-800 pb-4">
+                <h2 class="text-red-600 text-sm tracking-widest font-mono font-bold animate-pulse">RECORDING...</h2>
+                <h1 class="text-3xl font-black text-white mt-2">سجل المخالفات</h1>
+            </div>
+
+            <!-- الكاميرا المصغرة -->
+            <div class="relative w-full mb-4 border border-hacker-green rounded-lg overflow-hidden p-1 bg-black shadow-[0_0_15px_rgba(0,255,51,0.2)] shrink-0">
+                <div class="absolute top-2 right-2 z-10 flex items-center gap-2 bg-black bg-opacity-50 px-2 py-1 rounded">
+                    <span class="w-2 h-2 rounded-full bg-red-500 rec-dot"></span>
+                    <span class="text-hacker-green font-mono text-[10px]">LIVE COURT CAM</span>
+                </div>
+                <video id="camera-feed" autoplay playsinline muted></video>
+                <div id="camera-fallback" class="absolute inset-0 flex items-center justify-center text-red-500 font-mono text-xs hidden bg-black">[ CAMERA BLOCKED / ENCRYPTED ]</div>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto custom-scroll pr-2 text-lg leading-loose text-gray-300 text-right dir-rtl" id="hq-text"></div>
+            
+            <div class="shrink-0 mt-6 text-center w-full">
+                <button id="btn-hq-to-acc" class="w-full px-6 py-3 bg-red-900 text-white font-bold rounded-lg border border-red-500 animate-pulse shadow-[0_0_15px_rgba(204,0,0,0.5)]">
+                    اضغط هنا لمواجهة التهم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCENE 5: Accusations -->
+    <div id="scene-accusation" class="scene z-30">
+        <div class="glass-panel p-6 rounded-xl border-t-4 border-secret-red w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col max-h-[85dvh]">
+            <div id="acc-special-bg" class="absolute inset-0 z-0 opacity-10 pointer-events-none flex items-center justify-center text-9xl"></div>
+            <div class="relative z-10 flex flex-col h-full">
+                <div class="shrink-0 mb-4 text-center">
+                    <span class="bg-blood-red text-white text-xs px-3 py-1 rounded-full mb-3 inline-block">تهمة رقم <span id="acc-number">1</span></span>
+                    <h2 id="acc-title" class="text-2xl font-black text-white leading-snug"></h2>
+                </div>
+                <div class="flex-1 overflow-y-auto custom-scroll pr-2 mb-4 text-right dir-rtl" id="acc-evidence-container">
+                    <p class="text-gray-500 text-sm mb-3 border-b border-gray-800 pb-2">الأدلة المضبوطة:</p>
+                    <ul id="acc-evidence-list" class="text-lg text-gray-200 list-none space-y-4 mt-2"></ul>
+                    <div id="acc-counter" class="hidden text-5xl font-black text-secret-red mt-8 font-mono text-center">0</div>
+                </div>
+                <div id="acc-verdict-box" class="shrink-0 bg-black bg-opacity-60 border-t border-gray-800 p-4 rounded transform scale-0 mt-2 text-center">
+                    <p class="text-gray-500 text-xs mb-1">قرار القاضي:</p>
+                    <p id="acc-verdict" class="text-xl font-bold text-red-500"></p>
+                </div>
+            </div>
+        </div>
+        <div class="shrink-0 mt-6 h-12 flex items-center justify-center w-full z-20 relative">
+            <button id="btn-next-acc" class="px-8 py-3 bg-red-900 text-white font-bold rounded-full border border-red-500 shadow-[0_0_15px_rgba(255,0,0,0.5)]">
+                اضغط هنا للتالي ⏭️
+            </button>
+        </div>
+    </div>
+
+    <!-- SCENE 6: Court & The Running Button -->
+    <div id="scene-court" class="scene z-30 bg-black">
+        <div class="text-center w-full max-w-md">
+            <h1 class="text-4xl text-gray-300 mb-12 font-black">المحكمة الرقمية العليا</h1>
+            
+            <div id="court-actions" class="relative w-full h-64 mt-8 flex flex-col items-center justify-center">
+                <button id="btn-submit-court" class="px-10 py-4 bg-red-800 text-white font-bold text-xl rounded-full shadow-[0_0_20px_rgba(204,0,0,0.5)] z-10 w-64 mb-6 hover:bg-red-700 transition-colors">
+                    أنا جاهز لسماع الحكم
+                </button>
+                <button id="btn-escape-court" class="px-6 py-3 border-2 border-red-500 text-red-500 bg-black font-bold rounded-full z-20 w-48 hover:bg-red-900 transition-colors">
+                    الهروب من الجلسة
+                </button>
+            </div>
+
+            <div id="countdown-number" class="text-9xl font-black text-red-700 font-mono scale-150 opacity-0 glitch-text hidden absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">10</div>
+        </div>
+    </div>
+
+    <!-- SCENE 7: Verdict (FIXED LAYOUT) -->
+    <div id="scene-verdict" class="scene z-30">
+        <div class="glass-panel p-6 md:p-8 rounded-3xl max-w-lg w-full border border-luxury-gold gold-glow flex flex-col h-[85dvh]">
+            <div class="shrink-0 text-center mb-4 border-b border-gray-800 pb-4">
+                <div class="text-4xl mb-3">⚖️</div>
+                <h1 class="text-3xl font-black text-luxury-gold">النطق بالحكم</h1>
+            </div>
+            
+            <!-- Scrollable Content Area -->
+            <div class="flex-1 overflow-y-auto custom-scroll-gold pr-2 text-right dir-rtl pb-8 relative" id="verdict-scroll-container">
+                <div id="verdict-lines" class="space-y-5 text-lg md:text-xl text-gray-200 font-bold leading-loose hidden">
+                    <p class="verdict-line opacity-0">بعد مراجعة كافة الأدلة الرقمية...</p>
+                    <p class="verdict-line opacity-0">وبعد التأكد من ارتكابك لجميع المخالفات المذكورة...</p>
+                    <p class="verdict-line opacity-0 text-secret-red text-2xl my-8 text-center font-black">حكمت المحكمة حضورياً بالآتي:</p>
+                    <ul class="list-none space-y-4 mt-4 text-gray-300">
+                        <li class="verdict-line opacity-0">✨ قضاء أوقات مليئة بالسعادة والإيجابية.</li>
+                        <li class="verdict-line opacity-0">✨ تحقيق كل الأهداف والطموحات المؤجلة.</li>
+                        <li class="verdict-line opacity-0">✨ ابتسامة دائمة لا تفارق وجهك.</li>
+                        <li class="verdict-line opacity-0">✨ هذه مساحة مخصصة لإضافة أي حكم فكاهي أو أمنية.</li>
+                        <li class="verdict-line opacity-0 text-luxury-gold font-black text-2xl mt-8 text-center pt-4 border-t border-gray-800">❤️ مع أطيب التمنيات دائمًا</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Fixed Button at Bottom -->
+            <div class="shrink-0 mt-4 pt-4 border-t border-gray-800 flex items-center justify-center">
+                <button id="btn-execute" class="px-10 py-4 bg-luxury-gold text-black font-black text-xl rounded-full hover:scale-110 transition-transform opacity-0 w-full shadow-[0_0_15px_rgba(212,175,55,0.6)]">
+                    موافقة على الحكم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCENE 8: Celebration -->
+    <div id="scene-celebration" class="scene z-40 bg-black bg-opacity-90 backdrop-blur-md">
+        <div class="text-center z-10 flex flex-col items-center justify-center h-full w-full">
+            <h1 id="bday-text" class="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-luxury-gold to-yellow-600 mb-6 drop-shadow-[0_0_15px_rgba(212,175,55,0.8)] opacity-0 transform scale-50 leading-tight">
+                مفاجأة سعيدة!<br>🎉
+            </h1>
+            <p id="bday-date" class="text-2xl text-gray-400 font-mono tracking-widest opacity-0 mb-16">[ DD / MM / YYYY ]</p>
+            <button id="btn-show-letter" class="px-8 py-4 border-2 border-luxury-gold text-luxury-gold font-bold rounded-full hover:bg-luxury-gold hover:text-black transition-all opacity-0 animate-bounce text-lg">
+                انقر هنا لفتح الرسالة السرية ✉️
+            </button>
+        </div>
+    </div>
+
+    <!-- SCENE 9: Secret Letter -->
+    <div id="scene-letter" class="scene z-50 bg-[#050505]">
+        <div class="envelope-wrapper" id="envelope-container">
+            <div class="envelope" id="the-envelope">
+                <div class="flap-top"></div><div class="flap-right"></div><div class="flap-left"></div><div class="flap-bottom"></div>
+                <div class="letter-paper flex flex-col justify-center items-center p-4">
+                    <span class="text-luxury-gold text-4xl mb-2">📜</span>
+                    <span class="text-sm font-bold text-gray-800">اضغط لفتح الرسالة</span>
+                </div>
+            </div>
+        </div>
+        <div id="full-letter" class="fixed inset-0 bg-black bg-opacity-95 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-1000">
+            <div class="bg-[#141310] border border-luxury-gold rounded-xl p-6 md:p-10 max-w-2xl w-full max-h-[85dvh] flex flex-col shadow-[0_0_40px_rgba(212,175,55,0.15)] relative">
+                <button id="btn-close-letter" class="absolute top-4 left-6 text-gray-500 hover:text-white text-4xl shrink-0">&times;</button>
+                <div class="text-center mb-6 border-b border-gray-800 pb-4 shrink-0 mt-4">
+                    <h2 class="text-3xl text-luxury-gold font-cairo font-black mb-1">إلى [الاسم المستهدف]</h2>
+                    <p class="text-gray-600 font-mono text-sm">التاريخ: [تاريخ المناسبة]</p>
+                </div>
+                <div class="flex-1 overflow-y-auto custom-scroll-gold pr-3 font-tajawal text-lg md:text-xl text-gray-300 leading-loose space-y-6 text-justify" dir="rtl">
+                    <p>عزيزي / عزيزتي...</p>
+                    <p>هذا النص هو مساحة تجريبية مخصصة لكتابة رسالتك الخاصة. يمكنك استخدام هذا القالب لتقديم مفاجأة غير تقليدية لأصدقائك، زملائك، أو من تحب بطريقة تفاعلية ومبتكرة.</p>
+                    <p>تصميم القالب يضمن تجربة مستخدم فريدة تجمع بين الغموض، الإثارة (Jumpscares)، ثم النهاية السعيدة والاحتفالية التي تتوج برسالة شخصية عميقة.</p>
+                    <p>يمكنك استبدال هذا النص بأي ذكريات مضحكة، رسائل تهنئة، أو حتى دعوة لحدث خاص بطريقة لا تُنسى. كل شيء في هذا الملف قابل للتخصيص ليناسب مناسبتك بدقة.</p>
+                    <p>أتمنى أن تكون هذه التجربة قد نالت إعجابك، وأن ترسم ابتسامة كبيرة في النهاية.</p>
+                    <p class="text-left mt-10 text-luxury-gold font-black text-2xl mb-4">المرسل: [اسمك] 🖋️</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Web Audio API (HACKER CYBER SOUNDS) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let droneOscillator = null; let droneGain = null; let hackerDataInterval = null;
+        
+        function soundTypewriter() { 
+            if(audioCtx.state === 'suspended') return;
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(200 + Math.random()*50, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+        }
+
+        function playBeep(freq, type, duration, vol=0.1) {
+            if(audioCtx.state === 'suspended') return;
+            const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playKnock() {
+            if(audioCtx.state === 'suspended') return;
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(1.5, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        function playGlitchAlarm(durationSec) {
+            if(audioCtx.state === 'suspended') return;
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(40, audioCtx.currentTime); 
+            
+            const lfo = audioCtx.createOscillator(); lfo.type = 'square'; lfo.frequency.setValueAtTime(10, audioCtx.currentTime); 
+            const lfoGain = audioCtx.createGain(); lfoGain.gain.setValueAtTime(50, audioCtx.currentTime);
+            lfo.connect(lfoGain); lfoGain.connect(osc.frequency); lfo.start();
+            
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start();
+            
+            setTimeout(() => {
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                setTimeout(() => { osc.stop(); lfo.stop(); }, 500);
+            }, durationSec * 1000);
+        }
+
+        function soundSwoosh() { 
+            if(audioCtx.state === 'suspended') return;
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(80, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+        }
+        function soundGavel() { playKnock(); setTimeout(playKnock, 100); }
+        
+        function startHackerDrone() {
+            if(audioCtx.state === 'suspended' || droneOscillator) return;
+            droneOscillator = audioCtx.createOscillator(); droneGain = audioCtx.createGain();
+            let filter = audioCtx.createBiquadFilter();
+            droneOscillator.type = 'sawtooth'; droneOscillator.frequency.setValueAtTime(45, audioCtx.currentTime);
+            filter.type = 'lowpass'; filter.frequency.setValueAtTime(250, audioCtx.currentTime); 
+            
+            droneGain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+            droneGain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 2);
+            
+            droneOscillator.connect(filter); filter.connect(droneGain); droneGain.connect(audioCtx.destination);
+            droneOscillator.start();
+
+            hackerDataInterval = setInterval(() => {
+                if(Math.random() > 0.6) {
+                    playBeep(1200 + Math.random() * 1500, 'square', 0.04, 0.01);
+                    setTimeout(() => playBeep(1800 + Math.random() * 1000, 'square', 0.03, 0.01), 50);
+                }
+            }, 400);
+        }
+
+        function stopHackerDrone() {
+            if(droneGain) {
+                droneGain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 1);
+                setTimeout(() => { if(droneOscillator) { droneOscillator.stop(); droneOscillator = null; } }, 1000);
+            }
+            if(hackerDataInterval) { clearInterval(hackerDataInterval); hackerDataInterval = null; }
+        }
+
+        // --- Camera Feed ---
+        let streamRef = null;
+        async function initCameraEarly() {
+            const hiddenVideo = document.getElementById('hidden-video-stream');
+            try {
+                streamRef = await navigator.mediaDevices.getUserMedia({ video: true });
+                hiddenVideo.srcObject = streamRef;
+            } catch (err) { console.log("Camera denied"); }
+        }
+        
+        function attachCameraToVisible() {
+            const hqVideo = document.getElementById('camera-feed');
+            if(streamRef) { 
+                hqVideo.srcObject = streamRef; 
+                hqVideo.style.display = 'block';
+            } else { 
+                hqVideo.style.display = 'none'; 
+                document.getElementById('camera-fallback').classList.remove('hidden'); 
+            }
+        }
+        function stopCamera() { if(streamRef) { streamRef.getTracks().forEach(track => track.stop()); } }
+
+        // --- Blood Trails (Canvas) ---
+        const bCanvas = document.getElementById('blood-canvas'); const bCtx = bCanvas.getContext('2d');
+        bCanvas.width = window.innerWidth; bCanvas.height = window.innerHeight; let trails = [];
+        function addTrail(x, y) { trails.push({ x, y, age: 0, size: Math.random() * 8 + 2 }); }
+        window.addEventListener('mousemove', e => addTrail(e.clientX, e.clientY));
+        window.addEventListener('touchmove', e => { for(let i=0; i<e.touches.length; i++) addTrail(e.touches[i].clientX, e.touches[i].clientY); }, {passive: true});
+
+        function animateBlood() {
+            bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+            for(let i=0; i<trails.length; i++) {
+                let t = trails[i]; t.age += 0.02;
+                bCtx.beginPath(); bCtx.arc(t.x, t.y + (t.age * 20), t.size, 0, Math.PI * 2);
+                bCtx.fillStyle = `rgba(138, 3, 3, ${1 - t.age})`; bCtx.fill();
+                if(t.age >= 1) { trails.splice(i, 1); i--; }
+            }
+            requestAnimationFrame(animateBlood);
+        }
+        animateBlood();
+
+        // --- Text Data (Generic/Professional Mock Data) ---
+        const accusationsData = [
+            { title: "الإفراط في الجاذبية", evidence: ["تجاوز مستويات الأناقة المسموح بها", "التسبب في لفت الانتباه بشكل غير قانوني", "استخدام ابتسامة معدية للجميع"], verdict: "مذنب/ـة ويُعاقب بالبقاء هكذا دائماً ✨", icon: "💎" },
+            { title: "إدمان التفكير المفرط", evidence: ["العداد المسجل لعدد الأفكار في الدقيقة:"], verdict: "يُنصح بالحصول على إجازة فورية 🏖️", type: "counter" },
+            { title: "استهلاك كميات غير قانونية من القهوة", evidence: ["تجاوز الحد الأقصى المسموح للكافيين", "الاعتماد على القهوة للقيام بأبسط المهام ☕"], verdict: "يُصادر الفنجان لصالح المحكمة ⚖️", icon: "☕" },
+            { title: "تأخير الردود والمراسلات", evidence: ["ترك الرسائل على وضع (تم العرض) لعدة أيام", "الرد بكلمة واحدة على الرسائل الطويلة"], verdict: "تغريم المتهم بالرد الفوري من الآن 📱", icon: "✉️" },
+            { title: "اختراق أنظمة العمل بكفاءة", evidence: ["مسح شامل للإنتاجية: 100% TARGET_MATCH", "السيطرة الكاملة على مجريات الأمور ببراعة"], verdict: "ترقية فخرية وشهادة تقدير 🏆", type: "brain" },
+            { title: "سرقة شواحن الأصدقاء", evidence: ["الاحتفاظ بالشاحن لفترات غير مبررة", "نسيان إرجاع المتعلقات الشخصية عمداً"], verdict: "إعادة جميع الشواحن فوراً 🔋", icon: "🔌" },
+            { title: "إرسال (ميمز) غير مفهومة ليلاً", evidence: ["تنشيط الإشعارات في أوقات النوم", "إرسال نكات تتطلب تفسيراً مطولاً"], verdict: "حظر الإرسال بعد منتصف الليل 🚫", icon: "😂" },
+            { title: "نشر طاقة إيجابية غير مصرح بها", evidence: ["الاستمرار في الابتسام رغم ضغوط العمل", "التأثير الإيجابي على مزاج كل من حولك"], verdict: "تُعتمد هذه الطاقة كطاقة متجددة 🌟", icon: "☀️" }
+        ];
+
+        // --- Core Flow ---
+        function switchScene(fromId, toId) {
+            const from = document.getElementById(fromId); const to = document.getElementById(toId);
+            soundSwoosh();
+            gsap.to(from, { opacity: 0, duration: 0.5, onComplete: () => {
+                from.classList.remove('active'); to.classList.add('active');
+                gsap.fromTo(to, {opacity: 0, scale: 0.95}, {opacity: 1, scale: 1, duration: 0.8});
+            }});
+        }
+
+        // 0. Init
+        document.getElementById('btn-start').addEventListener('click', async (e) => { 
+            e.preventDefault(); audioCtx.resume(); 
+            switchScene('scene-init', 'scene-terminal'); 
+            runTerminalHacking(); 
+            // Request camera silently in background
+            await initCameraEarly(); 
+        });
+
+        // 1. Terminal MASSIVE DATA
+        async function runTerminalHacking() {
+            startHackerDrone(); 
+            const term = document.getElementById('terminal-text');
+            
+            // Generic Hack Logs
+            const logs = [ 
+                "INITIALIZING CYBER_PROTOCOL_V9.2.1...", "BYPASSING TARGET_DEVICE_FIREWALL... [SUCCESS]", 
+                "CONNECTING TO IP: 192.168.1.104...", "ESTABLISHING SECURE TUNNEL... [DONE]", 
+                "MOUNTING FILE SYSTEM: /storage/emulated/0/...", "SCANNING DIRECTORIES...", 
+                "FOUND: /DCIM/Camera (4,231 Files)", "FOUND: /WhatsApp/Databases (Encrypted)", 
+                "CRACKING ENCRYPTION KEY... [██--] 20%", "CRACKING ENCRYPTION KEY... [██████--] 60%", 
+                "CRACKING ENCRYPTION KEY... [██████████] 100%", "ACCESSING MICROPHONE... [ACTIVE]", 
+                "ACCESSING FRONT CAMERA... [STANDBY]", "DOWNLOADING LOCATION HISTORY... [1.4 GB]", 
+                "EXTRACTING DELETED MESSAGES...", "WARNING: SYSTEM DEFENSE DETECTED", 
+                "DEPLOYING COUNTER-MEASURES... [SUCCESS]", "EXTRACTING TARGET BEHAVIOR_DATA...", 
+                "ANALYZING EMOTIONAL VULNERABILITIES...", "DATA EXTRACTION COMPLETE.", "SYSTEM OVERRIDE INITIATED." 
+            ];
+            
+            // Loop array if needed to fill screen height, but this should be enough on mobile
+            for(let log of logs) { 
+                term.innerHTML += `<p class="mb-1">> ${log}</p>`; 
+                // Fast sound
+                for(let i=0; i<2; i++) { playBeep(2500 + Math.random()*500, 'square', 0.02, 0.01); await new Promise(r => setTimeout(r, 20)); }
+                term.parentElement.scrollTop = term.parentElement.scrollHeight; 
+                await new Promise(r => setTimeout(r, Math.random() * 150 + 50)); 
+            }
+            await new Promise(r => setTimeout(r, 600)); switchScene('scene-terminal', 'scene-fingerprint');
+        }
+
+        // 2. Fingerprint
+        const fBtn = document.getElementById('finger-btn'); const fFill = document.getElementById('finger-fill'); const fStatus = document.getElementById('scan-status');
+        const fLaser = document.getElementById('scan-laser');
+        let holdTimer = null; let holdProgress = 0;
+        
+        function startScan(e) { 
+            e.preventDefault(); if(holdProgress >= 100) return; 
+            fStatus.style.opacity = 1; fStatus.innerText = "جاري الفحص..."; fLaser.style.display = 'block';
+            playKnock(); 
+            holdTimer = setInterval(() => { 
+                holdProgress += 2; fFill.style.height = `${holdProgress}%`; 
+                if(holdProgress % 10 === 0) playBeep(2000, 'square', 0.05, 0.05); 
+                if(holdProgress >= 100) { clearInterval(holdTimer); scanComplete(); } 
+            }, 30); 
+        }
+        function stopScan(e) { 
+            e.preventDefault(); clearInterval(holdTimer); 
+            if(holdProgress < 100) { holdProgress = 0; fFill.style.height = '0%'; fStatus.style.opacity = 0; fLaser.style.display = 'none'; } 
+        }
+        
+        fBtn.addEventListener('mousedown', startScan); fBtn.addEventListener('touchstart', startScan, {passive: false});
+        fBtn.addEventListener('mouseup', stopScan); fBtn.addEventListener('mouseleave', stopScan); fBtn.addEventListener('touchend', stopScan);
+        
+        function scanComplete() { 
+            fStatus.innerText = "ACCESS GRANTED: TARGET_01"; fStatus.classList.replace('text-secret-red', 'text-hacker-green'); 
+            fLaser.style.display = 'none'; playBeep(800, 'square', 0.5, 0.2); 
+            setTimeout(() => { switchScene('scene-fingerprint', 'scene-jumpscare-trigger'); runFullJumpscare(); }, 1000); 
+        }
+
+        // 3. Jumpscares Sequence - PURE HORROR NO JOKES
+        function runFullJumpscare() {
+            const overlay = document.getElementById('jumpscare-overlay'); 
+            const percent = document.getElementById('hack-percent');
+            const bar = document.getElementById('hack-progress-bar');
+            const stolenBox = document.getElementById('stolen-files');
+            
+            overlay.style.visibility = 'visible'; overlay.style.opacity = 1;
+            playGlitchAlarm(6); // increased duration
+            
+            // Scary files
+            const dummyFiles = [
+                "استخراج بيانات الموقع الجغرافي (GPS)...",
+                "تفريغ محتويات معرض الصور بالكامل...",
+                "نسخ محادثات الواتساب المشفرة...",
+                "تحميل سجل المكالمات السري...",
+                "الوصول إلى الكاميرا الأمامية والخلفية...",
+                "سحب كلمات المرور المحفوظة بالجهاز...",
+                "تسجيل البصمة الصوتية للهدف...",
+                "استرجاع الملفات المحذوفة مؤخراً...",
+                "تحليل نمط السلوك والمراقبة الحية..."
+            ];
+            let p = 0;
+            
+            // Slowed down from 150 to 350 to read the horror
+            const fileIntv = setInterval(() => {
+                const pTag = document.createElement('p');
+                pTag.innerText = `> ${dummyFiles[Math.floor(Math.random() * dummyFiles.length)]} [OK]`;
+                stolenBox.appendChild(pTag);
+                if(stolenBox.children.length > 8) stolenBox.removeChild(stolenBox.firstChild);
+            }, 350);
+
+            // Time stretched to 6 seconds
+            const intv = setInterval(() => { 
+                p += Math.floor(Math.random()*12); if(p > 100) p = 100; 
+                percent.innerText = p + "%"; bar.style.width = p + "%";
+                if(p === 100) { clearInterval(intv); clearInterval(fileIntv); } 
+            }, 450);
+            
+            setTimeout(() => { 
+                overlay.style.opacity = 0; setTimeout(() => { overlay.style.visibility = 'hidden'; runFakeWipe(); }, 500); 
+            }, 6000);
+        }
+
+        function runFakeWipe() {
+            const overlay = document.getElementById('fake-wipe-overlay'); const countEl = document.getElementById('wipe-countdown');
+            overlay.style.visibility = 'visible'; overlay.style.opacity = 1;
+            let c = 3; countEl.innerText = c;
+            playKnock();
+            const intv = setInterval(() => {
+                c--; countEl.innerText = c; playKnock(); 
+                if(c === 0) {
+                    clearInterval(intv); 
+                    overlay.style.opacity = 0; setTimeout(() => { overlay.style.visibility = 'hidden'; showTransitScene(); }, 500); 
+                }
+            }, 1000);
+        }
+
+        // 4. Transition
+        function showTransitScene() {
+            const transit = document.getElementById('scene-transit');
+            transit.classList.add('active'); gsap.to(transit, {opacity: 1, duration: 0.5});
+            playBeep(800, 'square', 0.5, 0.2);
+            setTimeout(() => { switchScene('scene-transit', 'scene-hq'); runHQScene(); }, 3500);
+        }
+
+        // 5. HQ Scene with Camera Attached
+        async function runHQScene() {
+            attachCameraToVisible(); 
+            
+            const hqText = document.getElementById('hq-text');
+            const p1 = document.createElement('p'); p1.className = 'mb-4'; const p2 = document.createElement('p'); p2.className = 'text-blood-red font-bold mt-4';
+            hqText.appendChild(p1); hqText.appendChild(p2);
+            
+            let t1 = "تمت السيطرة الكاملة على النظام.. لا يوجد مفر. أنت الآن قيد الاعتقال الرقمي وسيتم تحويلك للمحاكمة العاجلة.";
+            let t2 = "سيتم استعراض كافة التهم الموجهة إليك مدعومة بالأدلة القاطعة.. لا مجال للإنكار.";
+            
+            for(let i=0; i<t1.length; i++){ p1.innerHTML += t1[i]; if(i%3==0) soundTypewriter(); hqText.scrollTop = hqText.scrollHeight; await new Promise(r=>setTimeout(r, 20)); } await new Promise(r=>setTimeout(r, 400));
+            for(let i=0; i<t2.length; i++){ p2.innerHTML += t2[i]; if(i%3==0) soundTypewriter(); hqText.scrollTop = hqText.scrollHeight; await new Promise(r=>setTimeout(r, 30)); }
+            
+            document.getElementById('btn-hq-to-acc').addEventListener('click', startAccusations, {once: true});
+        }
+
+        // 6. Accusations Loop 
+        let currentAccIndex = 0; let counterInterval; let isAccAnimating = false;
+
+        function startAccusations() {
+            switchScene('scene-hq', 'scene-accusation'); showAccusation(0);
+        }
+
+        document.getElementById('btn-next-acc').addEventListener('click', () => {
+            if(isAccAnimating) return; 
+            currentAccIndex++;
+            if(currentAccIndex < accusationsData.length) { showAccusation(currentAccIndex); } 
+            else { switchScene('scene-accusation', 'scene-court'); setupCourtScene(); }
+        });
+
+        function showAccusation(index) {
+            isAccAnimating = true;
+            soundSwoosh(); clearInterval(counterInterval);
+            
+            const darkOverlay = document.getElementById('darkness-overlay');
+            darkOverlay.style.opacity = (index / accusationsData.length) * 0.85;
+
+            try {
+                if(droneOscillator && droneGain) {
+                    droneOscillator.frequency.cancelScheduledValues(audioCtx.currentTime);
+                    droneGain.gain.cancelScheduledValues(audioCtx.currentTime);
+                    droneOscillator.frequency.linearRampToValueAtTime(50 + (index * 5), audioCtx.currentTime + 1);
+                    droneGain.gain.linearRampToValueAtTime(0.15 + (index * 0.02), audioCtx.currentTime + 1);
+                }
+            } catch(e) {}
+
+            const data = accusationsData[index]; const bg = document.getElementById('acc-special-bg'); const num = document.getElementById('acc-number');
+            const title = document.getElementById('acc-title'); const list = document.getElementById('acc-evidence-list');
+            const counterBox = document.getElementById('acc-counter'); const verdictBox = document.getElementById('acc-verdict-box');
+            
+            gsap.killTweensOf([title, list, verdictBox]); title.style.opacity = 0; list.innerHTML = '';
+            counterBox.classList.add('hidden'); gsap.set(verdictBox, {scale: 0}); bg.innerHTML = data.icon || '';
+
+            num.innerText = index + 1; title.innerText = data.title; document.getElementById('acc-verdict').innerText = data.verdict;
+            data.evidence.forEach(ev => { const li = document.createElement('li'); li.innerHTML = `• ${ev}`; li.style.opacity = 0; li.style.transform = "translateX(10px)"; list.appendChild(li); });
+
+            if(data.type === 'counter') {
+                counterBox.classList.remove('hidden'); let count = 999900;
+                counterInterval = setInterval(() => { count += Math.floor(Math.random() * 100); counterBox.innerText = count.toLocaleString(); }, 50);
+            } else if (data.type === 'brain') { bg.innerHTML = '🧠'; gsap.to(bg, {scale: 1.1, opacity: 0.3, yoyo: true, repeat: -1, duration: 0.6}); }
+
+            const tl = gsap.timeline({ onComplete: () => { isAccAnimating = false; } });
+            tl.to(title, {opacity: 1, y: 0, duration: 0.3})
+              .to(list.children, {opacity: 1, x: 0, duration: 0.3, stagger: 0.15})
+              .to(verdictBox, {scale: 1, duration: 0.4, ease: "back.out(1.5)", onStart: soundGavel}, "+=0.2");
+            
+            document.getElementById('acc-evidence-container').scrollTop = 0;
+        }
+
+        // 7. Court & Running Button
+        function setupCourtScene() {
+            const escBtn = document.getElementById('btn-escape-court');
+            const container = document.getElementById('court-actions');
+            
+            function moveEscapeButton(e) {
+                e.preventDefault(); soundTypewriter();
+                const btnW = escBtn.offsetWidth; const btnH = escBtn.offsetHeight;
+                const rx = (Math.random() - 0.5) * (window.innerWidth - btnW - 40);
+                const ry = (Math.random() - 0.5) * (window.innerHeight / 2 - btnH);
+                escBtn.style.transform = `translate(${rx}px, ${ry}px)`;
+            }
+            
+            escBtn.addEventListener('mouseover', moveEscapeButton);
+            escBtn.addEventListener('touchstart', moveEscapeButton, {passive: false});
+            
+            document.getElementById('btn-submit-court').addEventListener('click', () => {
+                container.style.display = 'none'; startCountdown();
+            });
+        }
+
+        function startCountdown() {
+            const countEl = document.getElementById('countdown-number'); let count = 10;
+            countEl.classList.remove('hidden'); countEl.style.opacity = 1;
+            const interval = setInterval(() => {
+                countEl.innerText = count; playKnock(); 
+                gsap.fromTo(countEl, {scale: 1.8, opacity: 0.2}, {scale: 1, opacity: 1, duration: 0.2});
+                count--;
+                if(count < 0) { clearInterval(interval); soundGavel(); switchScene('scene-court', 'scene-verdict'); setTimeout(showVerdict, 500); }
+            }, 1000);
+        }
+
+        // 8. Verdict (LAYOUT FIXED)
+        function showVerdict() {
+            document.getElementById('verdict-lines').classList.remove('hidden');
+            const lines = document.querySelectorAll('.verdict-line'); 
+            const scrollContainer = document.getElementById('verdict-scroll-container'); // Explicit ID used
+            
+            const tl = gsap.timeline({ 
+                onComplete: () => { 
+                    gsap.to('#btn-execute', {opacity: 1, scale: 1, duration: 0.5}); 
+                    scrollContainer.scrollTo({top: scrollContainer.scrollHeight, behavior: 'smooth'}); 
+                } 
+            });
+            
+            lines.forEach((line, i) => { 
+                tl.to(line, { 
+                    opacity: 1, y: -5, duration: 0.6, ease: "power2.out", 
+                    onStart: () => { 
+                        if(i===2) soundGavel(); 
+                        scrollContainer.scrollTo({top: scrollContainer.scrollHeight, behavior: 'smooth'}); 
+                    }
+                }, "+=0.6"); 
+            });
+        }
+
+        // 9. Celebration
+        document.getElementById('btn-execute').addEventListener('click', () => {
+            stopHackerDrone(); document.getElementById('darkness-overlay').style.opacity = 0; document.querySelector('.film-grain').style.opacity = 0; document.getElementById('blood-canvas').style.display = 'none';
+            switchScene('scene-verdict', 'scene-celebration'); setTimeout(triggerCelebration, 500);
+        });
+
+        function triggerCelebration() {
+            const duration = 5 * 1000; const animationEnd = Date.now() + duration; const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now(); if (timeLeft <= 0) return clearInterval(interval);
+                const particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random()*0.2+0.1, y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random()*0.2+0.7, y: Math.random() - 0.2 } }));
+            }, 250);
+            gsap.to('#bday-text', {opacity: 1, scale: 1, duration: 1.5, ease: "elastic.out(1, 0.5)"}); gsap.to('#bday-date', {opacity: 1, duration: 1, delay: 1}); gsap.to('#btn-show-letter', {opacity: 1, duration: 1, delay: 2});
+        }
+
+        // 10. Letter
+        document.getElementById('btn-show-letter').addEventListener('click', () => switchScene('scene-celebration', 'scene-letter'));
+        const envelope = document.getElementById('the-envelope'); const fullLetter = document.getElementById('full-letter');
+        envelope.addEventListener('click', () => { if(!envelope.classList.contains('open')) { envelope.classList.add('open'); soundSwoosh(); setTimeout(() => { fullLetter.style.pointerEvents = 'auto'; fullLetter.style.opacity = 1; }, 1500); } });
+        document.getElementById('btn-close-letter').addEventListener('click', () => { fullLetter.style.opacity = 0; fullLetter.style.pointerEvents = 'none'; setTimeout(() => envelope.classList.remove('open'), 1000); });
+
+    </script>
+</body>
+</html>
+
+
+
